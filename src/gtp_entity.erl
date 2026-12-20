@@ -63,17 +63,11 @@ decode(boolean, Binary) ->
         [<<"false">> | Rest] -> {false, Rest}
     end;
 decode(color, Binary) ->
-    case binary:split(Binary, <<" ">>, [trim]) of
-        [<<"black">> | Rest] -> {black, Rest};
-        [<<"white">> | Rest] -> {white, Rest}
-    end;
-decode(vertex, <<"pass", _/binary>> = Bin) ->
-    {<<"pass">>, Rest} = decode(string, Bin),
-    {pass, Rest};
-decode(vertex, <<Letter:1/binary, Number/binary>>) ->
-    L = binary_to_atom(string:lowercase(Letter)),
-    {N, Rest} = decode(int, Number),
-    {{L, N}, Rest};
+    [Color | Rest] = binary:split(Binary, <<" ">>, [trim]),
+    {decode_color(string:lowercase(Color)), Rest};
+decode(vertex, Binary) ->
+    [Vertex | Rest] = binary:split(Binary, <<" ">>, [trim]),
+    {decode_vertex(string:lowercase(Vertex)), Rest};
 decode(move, Binary) ->
     {[C, V], Rest} = decode([color, vertex], Binary),
     {#move{color = C, vertex = V}, Rest};
@@ -119,6 +113,16 @@ decode_multiline(Type, Lines) ->
 %%%
 %%% Private functions
 %%%
+
+decode_color(<<"b">>) -> black;
+decode_color(<<"black">>) -> black;
+decode_color(<<"w">>) -> white;
+decode_color(<<"white">>) -> white.
+
+decode_vertex(<<"pass">>) ->
+    pass;
+decode_vertex(<<Letter:1/binary, Number/binary>>) ->
+    {binary_to_atom(Letter), binary_to_integer(Number)}.
 
 %% binary_to_float/1 rejects integers, but GTP allows them as floats (`komi 7`)
 decode_float(Binary) ->

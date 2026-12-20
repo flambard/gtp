@@ -7,6 +7,15 @@ encode_int_test() ->
 decode_int_test() ->
     {3, [<<"black">>]} = gtp_entity:decode(int, <<"3 black">>).
 
+decode_color_test() ->
+    {white, []} = gtp_entity:decode(color, <<"white">>).
+
+decode_short_uppercase_color_test() ->
+    {black, [<<"d4">>]} = gtp_entity:decode(color, <<"B d4">>).
+
+decode_uppercase_pass_test() ->
+    {pass, []} = gtp_entity:decode(vertex, <<"PASS">>).
+
 decode_float_test() ->
     {6.5, []} = gtp_entity:decode(float, <<"6.5">>).
 
