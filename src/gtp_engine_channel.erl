@@ -64,7 +64,7 @@ handle_info({io_reply, _Ref, CommandMessage}, State) ->
 %%%
 
 request_line(Transport) ->
-    gtp_io:request_line(Transport, "GTP command> ").
+    gtp_io:request_line(Transport, "").
 
 handle_command_message(CommandMessage, State) ->
     #{

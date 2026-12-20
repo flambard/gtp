@@ -7,7 +7,7 @@ io_test() ->
     IoServer =
         spawn(fun() ->
             receive
-                {io_request, From1, ReplyAs1, {get_line, latin1, _Prompt}} ->
+                {io_request, From1, ReplyAs1, {get_line, latin1, ""}} ->
                     From1 ! {io_reply, ReplyAs1, <<"protocol_version\n">>}
             end,
             receive

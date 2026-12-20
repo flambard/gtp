@@ -121,7 +121,7 @@ finish_response(State) ->
     }.
 
 request_line(Transport) ->
-    gtp_io:request_line(Transport, "GTP response> ").
+    gtp_io:request_line(Transport, "").
 
 preprocess(Binary) ->
     B1 = gtp_protocol:remove_control_characters(Binary),
