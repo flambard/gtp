@@ -56,7 +56,7 @@ decode(int, Binary) ->
     {binary_to_integer(IntBin), Rest};
 decode(float, Binary) ->
     [FloatBin | Rest] = binary:split(Binary, <<" ">>, [trim]),
-    {binary_to_float(FloatBin), Rest};
+    {decode_float(FloatBin), Rest};
 decode(boolean, Binary) ->
     case binary:split(Binary, <<" ">>, [trim]) of
         [<<"true">> | Rest] -> {true, Rest};
@@ -119,6 +119,14 @@ decode_multiline(Type, Lines) ->
 %%%
 %%% Private functions
 %%%
+
+%% binary_to_float/1 rejects integers, but GTP allows them as floats (`komi 7`)
+decode_float(Binary) ->
+    try
+        binary_to_float(Binary)
+    catch
+        error:badarg -> float(binary_to_integer(Binary))
+    end.
 
 decode_list_of(Type, Binary) ->
     case decode(Type, Binary) of

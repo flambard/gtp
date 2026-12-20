@@ -7,6 +7,12 @@ encode_int_test() ->
 decode_int_test() ->
     {3, [<<"black">>]} = gtp_entity:decode(int, <<"3 black">>).
 
+decode_float_test() ->
+    {6.5, []} = gtp_entity:decode(float, <<"6.5">>).
+
+decode_integer_looking_float_test() ->
+    {7.0, []} = gtp_entity:decode(float, <<"7">>).
+
 encode_vertex_test() ->
     EncodedVertex = gtp_entity:encode(vertex, {j, 11}),
     <<"j11">> = iolist_to_binary(EncodedVertex).
