@@ -4,7 +4,9 @@
 
 -include("gtp.hrl").
 
--type option() :: {id, pos_integer()}.
+%% timeout: how long to wait for the response, in milliseconds or infinity. Defaults to
+%% 5000, gen_server:call/2's default; engines can take much longer, e.g. genmove on 19x19.
+-type option() :: {id, pos_integer()} | {command_module, module()} | {timeout, timeout()}.
 -type options() :: [option()].
 
 %% API
@@ -30,7 +32,7 @@ send_command(Controller, Command) ->
 -spec send_command(Controller :: pid(), Command :: command(), options()) ->
     {ok, Response :: response()} | {error, Reason :: term()}.
 send_command(Controller, #quit{}, Options) ->
-    case gen_server:call(Controller, {send_command, #quit{}, Options}) of
+    case gen_server:call(Controller, {send_command, #quit{}, Options}, timeout(Options)) of
         {error, Reason} ->
             {error, Reason};
         {ok, #success{} = SuccessResponse} ->
@@ -38,7 +40,7 @@ send_command(Controller, #quit{}, Options) ->
             {ok, SuccessResponse}
     end;
 send_command(Controller, Command, Options) ->
-    gen_server:call(Controller, {send_command, Command, Options}).
+    gen_server:call(Controller, {send_command, Command, Options}, timeout(Options)).
 
 %%%
 %%% gen_server callbacks
@@ -119,6 +121,9 @@ finish_response(State) ->
         message_id := undefined,
         command_module := undefined
     }.
+
+timeout(Options) ->
+    proplists:get_value(timeout, Options, 5000).
 
 request_line(Transport) ->
     gtp_io:request_line(Transport, "").
