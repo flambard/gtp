@@ -81,6 +81,10 @@ handle_call({send_command, Command, Options}, From, State) ->
 handle_cast(_Ignored, State) ->
     {noreply, State}.
 
+handle_info({io_reply, _Ref, eof}, State) ->
+    {noreply, fail_response(eof, State)};
+handle_info({io_reply, _Ref, {error, Reason}}, State) ->
+    {noreply, fail_response(Reason, State)};
 handle_info({io_reply, _Ref, ""}, State) ->
     NewState = finish_response(State),
     {noreply, NewState};
@@ -115,6 +119,15 @@ finish_response(State) ->
     Message = lists:reverse(Buffer),
     {ID, Response} = gtp_response:decode(CommandMod, Message),
     ok = gen_server:reply(From, {ok, Response}),
+    reset_response(State).
+
+%% The transport closed (e.g. the engine exited) or failed while we read the response
+fail_response(Reason, State) ->
+    #{reply_to := From} = State,
+    ok = gen_server:reply(From, {error, {transport_receive, Reason}}),
+    reset_response(State).
+
+reset_response(State) ->
     State#{
         response_buffer := [],
         reply_to := undefined,
