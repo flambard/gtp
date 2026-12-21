@@ -1,6 +1,6 @@
 {application, gtp, [
     {description, "Erlang implementation of the Go Text Protocol"},
-    {vsn, "0.3.0"},
+    {vsn, "0.3.1"},
     {registered, []},
     {applications, [
         kernel,
